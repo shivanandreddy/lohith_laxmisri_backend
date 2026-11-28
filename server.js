@@ -10,8 +10,6 @@ import authRoutes from "./routes/auth.routes.js";
 import settingsRoutes from "./routes/setting.routes.js";
 import productRoutes from "./routes/product.routes.js";
 
-
-
 const app = express();
 
 // Middleware
@@ -37,8 +35,8 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(morgan("dev"));
 
 // Routes
@@ -63,14 +61,25 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
+const RENDER_URL = process.env.RENDER_EXTERNAL_URL || "https://lohith-laxmisri-backend.onrender.com";
+const KEEP_ALIVE_INTERVAL = 14 * 60 * 1000; // 14 minutes
 
 async function startServer() {
   try {
-    
+    await connectDB();
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
-      connectDB();
+
+      // Self-ping every 14 minutes to prevent Render free-tier sleep
+      setInterval(async () => {
+        try {
+          const response = await fetch(RENDER_URL);
+          console.log(`[Keep-Alive] Pinged ${RENDER_URL} - Status: ${response.status}`);
+        } catch (err) {
+          console.error("[Keep-Alive] Ping failed:", err.message);
+        }
+      }, KEEP_ALIVE_INTERVAL);
     });
   } catch (error) {
     console.error("Failed to connect to database:", error.message);

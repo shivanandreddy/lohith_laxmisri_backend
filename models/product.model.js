@@ -19,7 +19,7 @@ const productSchema = new mongoose.Schema({
   type: mongoose.Schema.Types.ObjectId,
   ref: "User",
 },
-  // YouTube video showing close-up shine, finish, and flexibility of the jewelry item
+  // YouTube video showing close-up shine, finish, and flexibility of the jewelry itemF
   youtubeVideoId: { type: String, default: '' },
   isFeatured: { type: Boolean, default: false }
 }, { timestamps: true });
